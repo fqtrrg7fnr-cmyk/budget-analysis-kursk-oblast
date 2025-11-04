@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Анализ бюджетной политики Курской области</title>
+    <style>
+        :root {
+            --primary-color: #1a5276;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+            --light-color: #ecf0f1;
+            --dark-color: #2c3e50;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        nav {
+            background-color: white;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .nav-container {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .nav-item {
+            padding: 1rem 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+        
+        .nav-item:hover {
+            background-color: var(--light-color);
+            color: var(--primary-color);
+        }
+        
+        .nav-item.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        section {
+            padding: 3rem 0;
+            display: none;
+        }
+        
+        section.active {
+            display: block;
+        }
+        
+        .section-title {
+            color: var(--primary-color);
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--secondary-color);
+        }
+        
+        .card {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .card h3 {
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin: 1.5rem 0;
+        }
+        
+        .stat-card {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 1.5rem;
+            text-align: center;
+            border-top: 4px solid var(--secondary-color);
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin: 0.5rem 0;
+        }
+        
+        .stat-label {
+            color: var(--dark-color);
+            font-size: 0.9rem;
+        }
+        
+        .positive {
+            color: var(--success-color);
+        }
+        
+        .negative {
+            color: var(--accent-color);
+        }
+        
+        .chart-container {
+            height: 300px;
+            margin: 2rem 0;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+        }
+        
+        th, td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        th {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        
+        .highlight {
+            background-color: rgba(52, 152, 219, 0.1);
+            padding: 1rem;
+            border-left: 4px solid var(--secondary-color);
+            margin: 1.5rem 0;
+        }
+        
+        .conclusion {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 1.5rem;
+            margin-top: 2rem;
+            border-left: 4px solid var(--success-color);
+        }
+        
+        footer {
+            background-color: var(--dark-color);
+            color: white;
+            text-align: center;
+            padding: 2rem 0;
+            margin-top: 3rem;
+        }
+        
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .nav-container {
+                flex-direction: column;
+            }
+            
+            .nav-item {
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Анализ бюджетной политики Курской области</h1>
+            <p class="subtitle">На основе данных на 1 октября 2025 года</p>
+        </div>
+    </header>
+    
+    <nav>
+        <div class="nav-container">
+            <div class="nav-item active" data-target="section1">Исполнение бюджетов МО</div>
+            <div class="nav-item" data-target="section2">Динамика бюджета</div>
+            <div class="nav-item" data-target="section3">Целевые расходы</div>
+            <div class="nav-item" data-target="section4">Кредитный рейтинг</div>
+            <div class="nav-item" data-target="section5">Долговые обязательства</div>
+            <div class="nav-item" data-target="section6">Поступление доходов</div>
+            <div class="nav-item" data-target="section7">Госзадание учреждений</div>
+        </div>
+    </nav>
+    
+    <div class="container">
+        <section id="section1" class="active">
+            <h2 class="section-title">Исполнение бюджетов муниципальных образований Курской области</h2>
+            
+            <div class="card">
+                <h3>Темпы прироста налоговых поступлений (%) с 01.10.2024</h3>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">НДФЛ</div>
+                        <div class="stat-value positive">112%</div>
+                        <p>Рост опережает инфляцию, говорит о повышении доходов населения</p>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-label">Упрощенная система налогообложения</div>
+                        <div class="stat-value positive">110,9%</div>
+                        <p>Увеличение доходов малого и среднего бизнеса</p>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-label">Патентная система налогообложения</div>
+                        <div class="stat-value negative">87,8%</div>
+                        <p>Сокращение числа ИП или снижение их доходов</p>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-label">Доходы от продажи активов</div>
+                        <div class="stat-value positive">209,4%</div>
+                        <p>Разовые масштабные операции с госимуществом</p>
+                    </div>
+                </div>
+                
+                <div class="highlight">
+                    <p><strong>Аналитический вывод:</strong> Наблюдается позитивная, но структурно-неоднородная динамика. Общий рост обеспечен устойчивыми налоговыми поступлениями с физических лиц и разовыми масштабными операциями с государственным имуществом.</p>
+                </div>
+            </div>
+        </section>
+        
+        <section id="section2">
+            <h2 class="section-title">Динамика исполнения основных показателей бюджета</h2>
+            
+            <div class="card">
+                <h3>Основные показатели бюджета (млн. руб.)</h3>
+                
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Показатель</th>
+                            <th>01.10.2023</th>
+                            <th>01.10.2024</th>
+                            <th>01.10.2025</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Доходы ИТОГО</td>
+                            <td>33 509,7</td>
+                            <td>34 504,9</td>
+                            <td>35 890,3</td>
+                        </tr>
+                        <tr>
+                            <td>Расходы ИТОГО</td>
+                            <td>34 122,1</td>
+                            <td>33 339,3</td>
+                            <td>33 831,2</td>
+                        </tr>
+                        <tr>
+                            <td>Дефицит (-), профицит (+)</td>
+                            <td class="negative">-612,4</td>
+                            <td class="positive">+1 165,6</td>
+                            <td class="positive">+2 059,1</td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <div class="highlight">
+                    <p><strong>Аналитический вывод:</strong> Бюджет исполнен с профицитом в 5,7% от общих доходов, что говорит о грамотной финансовой политике и хорошем управлении бюджетными средствами. Наблюдается положительная динамика - переход от дефицита к устойчивому профициту.</p>
+                </div>
+            </div>
+        </section>
+        
+        <section id="section3">
+            <h2 class="section-title">Целевые статьи расходов на 2025 год</h2>
+            
+            <div class="card">
+                <h3>Основные направления расходования бюджетных средств</h3>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h4>Здравоохранение</h4>
+                        <ul>
+                            <li>Модернизация первичного звена</li>
+                            <li>Оснащение сосудистых центров</li>
+                            <li>Препараты для онкобольных</li>
+                            <li>Системы мониторинга глюкозы</li>
+                            <li>Создание женских консультаций</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <h4>Образование</h4>
+                        <ul>
+                            <li>Премии выпускникам-отличникам</li>
+                            <li>Создание школ креативных индустрий</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <h4>Культура</h4>
+                        <ul>
+                            <li>Поддержка работников культуры</li>
+                            <li>Модернизация инфраструктуры</li>
+                            <li>Гранты на развитие искусства</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <h4>Спорт и городская среда</h4>
+                        <ul>
+                            <li>Создание спортивной инфраструктуры</li>
+                            <li>Комфортная городская среда</li>
+                            <li>ГЧП-проекты</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="highlight">
+                    <p><strong>Аналитический вывод:</strong> Бюджетные расходы сфокусированы на социально значимых направлениях: здравоохранение, образование, культура и создание комфортной городской среды. Это соответствует приоритетам государственной политики в социальной сфере.</p>
+                </div>
+            </div>
+        </section>
+        
+        <section id="section4">
+            <h2 class="section-title">Кредитный рейтинг Курской области</h2>
+            
+            <div class="card">
+                <h3>Подтверждение рейтинга АКРА от 24.09.2025</h3>
+                
+                <div class="stat-card" style="max-width: 400px; margin: 0 auto 2rem;">
+                    <div class="stat-label">Кредитный рейтинг</div>
+                    <div class="stat-value">A+(RU)</div>
+                    <div class="stat-label">Прогноз</div>
+                    <div class="stat-value positive">«Развивающийся»</div>
+                </div>
+                
+                <h4>Ключевые факторы оценки:</h4>
+                
+                <div class="highlight">
+                    <p><strong>1. Консервативная долговая политика</strong></p>
+                    <ul>
+                        <li>Соотношение долга к текущим доходам: менее 30%</li>
+                        <li>Соотношение долга к ВРП: около 2%</li>
+                        <li>Реструктуризация бюджетных кредитов до 30.11.2039 на сумму 8,1 млрд руб.</li>
+                    </ul>
+                </div>
+                
+                <div class="highlight">
+                    <p><strong>2. Умеренно сильный бюджетный профиль</strong></p>
+                    <p>Положительный баланс текущих операций свидетельствует о достаточности текущих доходов для покрытия текущих расходов. При этом отмечается зависимость от металлургического сектора.</p>
+                </div>
+                
+                <div class="highlight">
+                    <p><strong>3. Умеренные показатели развития экономики</strong></p>
+                    <p>Динамика социально-экономических показателей и наполнение областного бюджета зависят от конъюнктуры на рынках металлов.</p>
+                </div>
+                
+                <div class="conclusion">
+                    <p><strong>Итоговая оценка:</strong> АКРА подтвердило высокий кредитный рейтинг Курской области (A+) с изменением прогноза на «Развивающийся», что отражает консервативную долговую политику и умеренно сильные бюджетные показатели региона.</p>
+                </div>
+            </div>
+        </section>
+        
+        <section id="section5">
+            <h2 class="section-title">Долговые обязательства Курской области</h2>
+            
+            <div class="card">
+                <h3>Информация на 1 октября 2025 года (руб.)</h3>
+                
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Вид обязательств</th>
+                            <th>Сумма</th>
+                            <th>Доля в общем долге</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Ценные бумаги</td>
+                            <td>195 000 000,00</td>
+                            <td>1,4%</td>
+                        </tr>
+                        <tr>
+                            <td>Государственные гарантии</td>
+                            <td>290 046 066,04</td>
+                            <td>2,2%</td>
+                        </tr>
+                        <tr>
+                            <td>Бюджетные кредиты</td>
+                            <td>12 807 061 298,95</td>
+                            <td>96,4%</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Итого</strong></td>
+                            <td><strong>13 292 107 364,99</strong></td>
+                            <td><strong>100%</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">Бюджетные кредиты</div>
+                        <div class="stat-value">96,4%</div>
+                        <p>Основной источник - федеральный бюджет. Создает зависимость от бюджетной политики Минфина</p>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-label">Государственные гарантии</div>
+                        <div class="stat-value">2,2%</div>
+                        <p>Низкий объем указывает на консервативную и осторожную политику</p>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-label">Ценные бумаги</div>
+                        <div class="stat-value">1,4%</div>
+                        <p>Практически не используется рынок капитала для финансирования дефицита</p>
+                    </div>
+                </div>
+                
+                <div class="highlight">
+                    <p><strong>Аналитический вывод:</strong> Курская область проводит консервативную долговую политику с преобладанием бюджетных кредитов (96,4%), что минимизирует стоимость обслуживания долга, но создает зависимость от федерального центра. Низкая доля рыночных заимствований и гарантий свидетельствует о осторожном подходе к управлению долгом.</p>
+                </div>
+            </div>
+        </section>
+        
+        <section id="section6">
+            <h2 class="section-title">Поступление доходов в областной бюджет</h2>
+            
+            <div class="card">
+                <h3>Фактическое поступление доходов на 01.10.2025</h3>
+                
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Вид доходов</th>
+                            <th>Фактически поступило (тыс. руб.)</th>
+                            <th>% выполнения плана 2025 года</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Доходы бюджета - Всего</strong></td>
+                            <td><strong>173 376 462</strong></td>
+                            <td class="positive"><strong>143,7%</strong></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Налоговые и неналоговые доходы, всего</strong></td>
+                            <td><strong>50 903 289</strong></td>
+                            <td class="negative"><strong>70,1%</strong></td>
+                        </tr>
+                        <tr>
+                            <td>&nbsp;&nbsp;из них: налоговые</td>
+                            <td>47 747 681</td>
+                            <td class="negative">68,1%</td>
+                        </tr>
+                        <tr>
+                            <td>&nbsp;&nbsp;из них: неналоговые</td>
+                            <td>3 155 608</td>
+                            <td class="positive">126,8%</td>
+                        </tr>
+                        <tr>
+                            <td>&nbsp;&nbsp;&nbsp;&nbsp;Налог на прибыль организаций</td>
+                            <td>13 013 465</td>
+                            <td class="negative">49,2%</td>
+                        </tr>
+                        <tr>
+                            <td>&nbsp;&nbsp;&nbsp;&nbsp;Налог на доходы физических лиц</td>
+                            <td>17 469 999</td>
+                            <td class="negative">81,0%</td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <div class="highlight">
+                    <p><strong>Аналитический вывод:</strong> Общее исполнение доходной части бюджета значительно превышает плановые показатели (143,7%), однако этот результат достигнут в основном за счет неналоговых доходов (126,8% выполнения). Налоговые доходы исполнены лишь на 68,1%, что указывает на проблемы с поступлением основных налогов (налог на прибыль - 49,2%, НДФЛ - 81%).</p>
+                </div>
+            </div>
+        </section>
+        
+        <section id="section7">
+            <h2 class="section-title">Исполнение государственного задания учреждениями</h2>
+            
+            <div class="card">
+                <h3>Отчет об исполнении плана финансово-хозяйственной деятельности</h3>
+                
+                <h4>Доходы учреждения (руб.)</h4>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Показатель</th>
+                            <th>Утверждено плановых назначений</th>
+                            <th>Исполнено плановых назначений</th>
+                            <th>Отклонение</th>
+                            <th>% исполнения</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Доходы - всего</td>
+                            <td>26 920 721 104,91</td>
+                            <td>19 379 421 486,40</td>
+                            <td class="negative">-7 541 299 618,51</td>
+                            <td class="negative">72%</td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <h4>Расходы учреждения (руб.)</h4>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Показатель</th>
+                            <th>Утверждено плановых назначений</th>
+                            <th>Исполнено плановых назначений</th>
+                            <th>Отклонение</th>
+                            <th>% исполнения</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Расходы - всего</td>
+                            <td>27 242 370 095,72</td>
+                            <td>18 547 329 342,50</td>
+                            <td class="negative">-8 695 040 753,22</td>
+                            <td class="negative">68%</td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <div class="highlight">
+                    <p><strong>Проблемные зоны:</strong></p>
+                    <ul>
+                        <li>Существенное отклонение фактических показателей от плановых</li>
+                        <li>Уровень исполнения доходов - 72% (бюджетные учреждения недополучили финансирование)</li>
+                        <li>Уровень исполнения расходов - 68% (учреждения не смогли освоить объем средств)</li>
+                    </ul>
+                </div>
+                
+                <div class="highlight">
+                    <p><strong>Возможные причины:</strong></p>
+                    <ul>
+                        <li>Неполное доведение средств из областного бюджета</li>
+                        <li>Приостановка финансирования в связи с режимом экономии</li>
+                        <li>Нереалистичный план бюджета</li>
+                        <li>Парализованная работа учреждений</li>
+                    </ul>
+                </div>
+                
+                <div class="conclusion">
+                    <p><strong>Итоговый вывод:</strong> Деятельность по выполнению государственного задания характеризуется системным сбоем. Государственные услуги населению (медицинские, образовательные, культурные) могли быть оказаны не в полном объеме, предусмотренном заданием.</p>
+                </div>
+            </div>
+        </section>
+    </div>
+    
+    <footer>
+        <div class="container">
+            <p>Анализ бюджетной политики Курской области на основе данных на 1 октября 2025 года</p>
+            <p>© 2025 Аналитический отчет</p>
+        </div>
+    </footer>
+    
+    <script>
+        // Навигация между разделами
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', function() {
+                // Убираем активный класс у всех пунктов меню
+                document.querySelectorAll('.nav-item').forEach(nav => {
+                    nav.classList.remove('active');
+                });
+                
+                // Добавляем активный класс к текущему пункту
+                this.classList.add('active');
+                
+                // Скрываем все разделы
+                document.querySelectorAll('section').forEach(section => {
+                    section.classList.remove('active');
+                });
+                
+                // Показываем выбранный раздел
+                const targetId = this.getAttribute('data-target');
+                document.getElementById(targetId).classList.add('active');
+            });
+        });
+        
+        // Простая анимация появления карточек при загрузке
+        document.addEventListener('DOMContentLoaded', function() {
+            const cards = document.querySelectorAll('.card, .stat-card');
+            cards.forEach((card, index) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                
+                setTimeout(() => {
+                    card.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, index * 100);
+            });
+        });
+    </script>
+</body>
+</html>
